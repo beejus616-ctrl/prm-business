@@ -1,0 +1,33 @@
+import "server-only";
+import { createServerClient, type CookieOptions } from "@supabase/ssr";
+import { cookies } from "next/headers";
+import { getPublicEnv } from "@/lib/env";
+
+/**
+ * Supabase client for Server Components, Server Actions and Route Handlers.
+ * Acts as the signed-in user, so Row Level Security applies to every query.
+ *
+ * Session refresh (middleware) and the auth flows arrive in Phase 2.
+ */
+export async function createSupabaseServerClient() {
+  const env = getPublicEnv();
+  const cookieStore = await cookies();
+
+  return createServerClient(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_ANON_KEY, {
+    cookies: {
+      getAll() {
+        return cookieStore.getAll();
+      },
+      setAll(cookiesToSet: { name: string; value: string; options: CookieOptions }[]) {
+        try {
+          for (const { name, value, options } of cookiesToSet) {
+            cookieStore.set(name, value, options);
+          }
+        } catch {
+          // Called from a Server Component, where cookies are read-only.
+          // The Phase 2 middleware will refresh the session instead.
+        }
+      },
+    },
+  });
+}

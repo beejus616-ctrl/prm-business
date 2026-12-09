@@ -1,0 +1,3 @@
+-- Intentionally empty.
+-- PRM Business does not ship fake data. Companies are provisioned for pilot
+-- customers with public.admin_create_company() (see docs/DEPLOYMENT.md).
