@@ -6,6 +6,7 @@ import { getCompanyContext } from "@/lib/supabase/company";
 import { formatCurrency, formatQuantity } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Productos" };
+type ProductRow = { id: string; name: string; sku: string; unit: string; purchase_price: number | string; sale_price: number | string; current_stock: number | string; min_stock: number | string; is_active: boolean };
 
 const inputClass = "w-full rounded-md border border-line bg-canvas px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-accent";
 
@@ -16,6 +17,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
   const { data: products } = companyId
     ? await supabase.from("products").select("id,name,sku,unit,purchase_price,sale_price,current_stock,min_stock,is_active").eq("company_id", companyId).order("name")
     : { data: [] };
+  const productRows = (products ?? []) as ProductRow[];
 
   if (!companyId) return <section className="rounded-lg border border-line bg-surface p-6"><PageHeader title="Productos" description="El catálogo aparecerá aquí cuando tu cuenta esté asociada a un negocio." /><p className="mt-4 text-sm text-muted">Estamos preparando la cuenta propietaria. No tienes que cargar datos todavía.</p></section>;
 
@@ -37,8 +39,8 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
       </form>
     </details>}
     <section className="overflow-hidden rounded-lg border border-line bg-surface">
-      <div className="border-b border-line px-5 py-4"><h2 className="font-semibold">Catálogo</h2><p className="mt-1 text-xs text-muted">{products?.length ?? 0} productos</p></div>
-      {!products?.length ? <p className="p-8 text-center text-sm text-muted">Todavía no hay productos. Agrega el primero arriba.</p> : <div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead className="bg-canvas text-xs text-muted"><tr>{["Producto","SKU","Existencia","Mínimo","Costo","Venta",""].map((h,i)=><th key={i} className="px-4 py-3 font-medium">{h}</th>)}</tr></thead><tbody className="divide-y divide-line">{products.map((p:any)=><tr key={p.id} className={!p.is_active?"opacity-50":""}><td className="px-4 py-3 font-medium">{p.name}<span className="ml-2 text-xs text-muted">{p.unit}</span>{!p.is_active&&<span className="ml-2 text-xs">Archivado</span>}</td><td className="px-4 py-3 text-muted">{p.sku}</td><td className="px-4 py-3 tabular-nums">{formatQuantity(Number(p.current_stock))}</td><td className="px-4 py-3 tabular-nums">{formatQuantity(Number(p.min_stock))}</td><td className="px-4 py-3 tabular-nums">{formatCurrency(Number(p.purchase_price))}</td><td className="px-4 py-3 tabular-nums">{formatCurrency(Number(p.sale_price))}</td><td className="px-4 py-3">{canManage&&p.is_active&&<form action={archiveProduct}><input type="hidden" name="id" value={p.id}/><button className="text-xs text-muted underline">Archivar</button></form>}</td></tr>)}</tbody></table></div>}
+      <div className="border-b border-line px-5 py-4"><h2 className="font-semibold">Catálogo</h2><p className="mt-1 text-xs text-muted">{productRows.length} productos</p></div>
+      {!productRows.length ? <p className="p-8 text-center text-sm text-muted">Todavía no hay productos. Agrega el primero arriba.</p> : <div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead className="bg-canvas text-xs text-muted"><tr>{["Producto","SKU","Existencia","Mínimo","Costo","Venta",""].map((h,i)=><th key={i} className="px-4 py-3 font-medium">{h}</th>)}</tr></thead><tbody className="divide-y divide-line">{productRows.map((p)=><tr key={p.id} className={!p.is_active?"opacity-50":""}><td className="px-4 py-3 font-medium">{p.name}<span className="ml-2 text-xs text-muted">{p.unit}</span>{!p.is_active&&<span className="ml-2 text-xs">Archivado</span>}</td><td className="px-4 py-3 text-muted">{p.sku}</td><td className="px-4 py-3 tabular-nums">{formatQuantity(Number(p.current_stock))}</td><td className="px-4 py-3 tabular-nums">{formatQuantity(Number(p.min_stock))}</td><td className="px-4 py-3 tabular-nums">{formatCurrency(Number(p.purchase_price))}</td><td className="px-4 py-3 tabular-nums">{formatCurrency(Number(p.sale_price))}</td><td className="px-4 py-3">{canManage&&p.is_active&&<form action={archiveProduct}><input type="hidden" name="id" value={p.id}/><button className="text-xs text-muted underline">Archivar</button></form>}</td></tr>)}</tbody></table></div>}
     </section>
     <p className="text-xs text-muted">El inventario inicial se registra como una entrada en <Link className="underline" href="/movimientos">Movimientos</Link>; nunca se modifica directamente.</p>
   </div>;
