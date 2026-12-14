@@ -7,7 +7,8 @@ import { recordMovement } from "./actions";
 
 export const metadata: Metadata = { title: "Movimientos" };
 type ProductOption = { id: string; name: string; sku: string; current_stock: number | string; unit: string };
-type MovementRow = { id: string; type: string; quantity: number | string; stock_before: number | string; stock_after: number | string; reason: string | null; created_at: string; products: { name: string; sku: string }[] };
+type MovementRow = { id: string; product_id: string; type: string; quantity: number | string; stock_before: number | string; stock_after: number | string; reason: string | null; created_at: string };
+type ProductName = { id: string; name: string };
 const inputClass = "w-full rounded-md border border-line bg-canvas px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-accent";
 
 export default async function MovementsPage({ searchParams }: { searchParams: Promise<Record<string,string|string[]|undefined>> }) {
@@ -15,12 +16,14 @@ export default async function MovementsPage({ searchParams }: { searchParams: Pr
   const { supabase, companyId } = await getCompanyContext();
   if (!companyId) return <section className="rounded-lg border border-line bg-surface p-6"><PageHeader title="Movimientos" description="Registra entradas y salidas de inventario."/><p className="mt-4 text-sm text-muted">Esta pantalla estará lista cuando tu usuario quede asociado a un negocio.</p></section>;
 
-  const [{ data: products }, { data: movements }] = await Promise.all([
+  const [{ data: products }, { data: movements }, { data: allProducts }] = await Promise.all([
     supabase.from("products").select("id,name,sku,current_stock,unit").eq("company_id", companyId).eq("is_active", true).order("name"),
-    supabase.from("inventory_movements").select("id,type,quantity,stock_before,stock_after,reason,created_at,products!inventory_movements_product_fk(name,sku)").eq("company_id", companyId).order("created_at", { ascending: false }).limit(50),
+    supabase.from("inventory_movements").select("id,product_id,type,quantity,stock_before,stock_after,reason,created_at").eq("company_id", companyId).order("created_at", { ascending: false }).limit(50),
+    supabase.from("products").select("id,name").eq("company_id", companyId),
   ]);
   const productOptions = (products ?? []) as ProductOption[];
   const movementRows = (movements ?? []) as MovementRow[];
+  const productNames = new Map(((allProducts ?? []) as ProductName[]).map((product) => [product.id, product.name]));
 
   return <div className="flex flex-col gap-7">
     <PageHeader title="Movimientos" description="Cada entrada o salida actualiza existencias y queda registrada en el historial."/>
@@ -38,7 +41,7 @@ export default async function MovementsPage({ searchParams }: { searchParams: Pr
     </section>
     <section className="overflow-hidden rounded-lg border border-line bg-surface">
       <div className="border-b border-line px-5 py-4"><h2 className="font-semibold">Historial reciente</h2></div>
-      {!movementRows.length ? <p className="p-8 text-center text-sm text-muted">Aún no hay movimientos.</p> : <div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead className="bg-canvas text-xs text-muted"><tr>{["Fecha","Producto","Tipo","Cambio","Antes","Después","Motivo"].map((h)=><th key={h} className="px-4 py-3 font-medium">{h}</th>)}</tr></thead><tbody className="divide-y divide-line">{movementRows.map((m)=><tr key={m.id}><td className="whitespace-nowrap px-4 py-3">{formatDateTime(m.created_at)}</td><td className="px-4 py-3">{m.products?.[0]?.name ?? "Producto"}</td><td className="px-4 py-3">{({entry:"Entrada",exit:"Salida",return:"Devolución",adjustment:"Ajuste"} as Record<string,string>)[m.type] ?? m.type}</td><td className="px-4 py-3 tabular-nums">{formatQuantity(Number(m.quantity))}</td><td className="px-4 py-3 tabular-nums">{formatQuantity(Number(m.stock_before))}</td><td className="px-4 py-3 tabular-nums">{formatQuantity(Number(m.stock_after))}</td><td className="px-4 py-3 text-muted">{m.reason||"—"}</td></tr>)}</tbody></table></div>}
+      {!movementRows.length ? <p className="p-8 text-center text-sm text-muted">Aún no hay movimientos.</p> : <div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead className="bg-canvas text-xs text-muted"><tr>{["Fecha","Producto","Tipo","Cambio","Antes","Después","Motivo"].map((h)=><th key={h} className="px-4 py-3 font-medium">{h}</th>)}</tr></thead><tbody className="divide-y divide-line">{movementRows.map((m)=><tr key={m.id}><td className="whitespace-nowrap px-4 py-3">{formatDateTime(m.created_at)}</td><td className="px-4 py-3">{productNames.get(m.product_id) ?? "Producto"}</td><td className="px-4 py-3">{({entry:"Entrada",exit:"Salida",return:"Devolución",adjustment:"Ajuste"} as Record<string,string>)[m.type] ?? m.type}</td><td className="px-4 py-3 tabular-nums">{formatQuantity(Number(m.quantity))}</td><td className="px-4 py-3 tabular-nums">{formatQuantity(Number(m.stock_before))}</td><td className="px-4 py-3 tabular-nums">{formatQuantity(Number(m.stock_after))}</td><td className="px-4 py-3 text-muted">{m.reason||"—"}</td></tr>)}</tbody></table></div>}
     </section>
   </div>;
 }
