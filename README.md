@@ -4,8 +4,10 @@ Multi-tenant inventory and operations platform for small and medium businesses.
 First vertical: hardware stores (_ferreterías_). Built to support coffee shops,
 restaurants and retail next, on one shared inventory engine.
 
-> **Status: Phase 0 (foundation) and Phase 1 (database) only.** There is no login,
-> no product CRUD and no inventory UI yet. Those are Phases 2 to 6.
+> **Status: invite-only demo.** Sign-in, the inventory dashboard, product catalog,
+> and inventory entry/exit/return flows are implemented. Supplier management,
+> reports, customer records, and self-service business onboarding are still in progress.
+> The demo uses a hosted Supabase database and should contain test data only.
 > PRM Business is an independent product: it shares no code, repository,
 > deployment or configuration with the PRM Studio marketing website.
 
@@ -80,12 +82,12 @@ Details: [`docs/DATABASE.md`](docs/DATABASE.md). Setup and deployment:
 | ----- | ----------------------------------------------------------- |
 | 0     | Foundation and application shell (done)                     |
 | 1     | Database: tenancy, RLS, ledger, tests (done)                |
-| 2     | Authentication, invitations, protected routes, roles        |
-| 3     | Products and categories                                     |
-| 4     | Inventory movements UI and concurrency tests                |
-| 5     | Suppliers                                                   |
-| 6     | Dashboard and reports                                       |
-| 7     | Hardening (CSP, rate limiting, monitoring, backups)         |
-| 8     | Business-type configuration (second vertical)               |
+| 2     | Authentication, invitations and protected routes (pilot)    |
+| 3     | Product catalog and archive flow (pilot)                    |
+| 4     | Inventory movement entry, exit and return (pilot)           |
+| 5     | Supplier management and customer records                    |
+| 6     | Inventory dashboard (basic); reports remain in progress     |
+| 7     | Production hardening, monitoring and backups                |
+| 8     | Business onboarding and additional business types           |
 
 © PRM. All rights reserved. PRM owns this software, its source code and architecture.

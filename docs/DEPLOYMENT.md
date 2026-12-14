@@ -1,4 +1,4 @@
-# Setup and deployment
+# Demo setup and deployment
 
 PRM Business is its own product: separate GitHub repo, Supabase project and Vercel
 project. Nothing here touches the PRM Studio website.
@@ -7,57 +7,46 @@ project. Nothing here touches the PRM Studio website.
 
 ```bash
 cd prm-business
-pnpm install            # generates pnpm-lock.yaml
-pnpm format             # one-time Prettier pass
-pnpm lint && pnpm typecheck && pnpm test
-git init -b main
-git add . && git commit -m "feat: phase 0 and 1 foundation"
+pnpm install
+pnpm dev                 # http://localhost:3000
 ```
 
-1. On GitHub create a **private**, empty repository named `prm-business` (no README/.gitignore).
-2. `git remote add origin git@github.com:<owner>/prm-business.git && git push -u origin main`
-3. Settings > Branches: protect `main`, require pull requests and the CI checks
-   `Lint, types and unit tests` and `Database migrations and pgTAP tests`.
+The repository already exists at `beejus616-ctrl/prm-business`. Never commit
+`.env.local`; it contains local credentials and is excluded by `.gitignore`.
 
 ## 2. Supabase
 
-**Local (development and tests)**
+**Local development**
 
-1. Install Docker Desktop and the Supabase CLI.
-2. `pnpm db:start` (prints `API URL` and `anon key`), put them in `.env.local`.
-3. `pnpm db:test` must report all files passing.
+1. Install Docker Desktop and the Supabase CLI only if you need a local database.
+2. The current demo uses the hosted PRM Business Supabase project. Keep its URL
+   and publishable key in `.env.local` for local development.
 
 **Hosted project**
 
-1. supabase.com > New project (name `prm-business`, strong DB password stored in your password manager, region closest to your customers).
-2. Authentication > Sign In / Providers: **disable "Allow new users to sign up"** (invite-only pilot). Keep email confirmation on.
-3. Authentication > URL Configuration: Site URL = your production URL; add the Vercel preview pattern and `http://localhost:3000/**` as redirect URLs.
-4. Link and push the migrations:
-   ```bash
-   supabase login
-   supabase link --project-ref <project-ref>
-   supabase db push
-   ```
-5. Project Settings > API: copy the **Project URL** and the **anon/publishable key**.
-   Do not copy the service-role key anywhere yet (it is first needed in Phase 2, server-only).
+1. Use the existing `prm-business` project; its schema and invite-only Auth are configured.
+2. In Authentication > URL Configuration, set Site URL to the deployed app URL.
+   Allow that app's password-recovery/invitation redirect path and keep
+   `http://localhost:3000/**` for local development.
+3. Use only the **Project URL** and **publishable key** in the app environment.
+   Never put a service-role key in browser code or commit it to Git.
 
-**Provision a pilot customer** (until the invitation UI exists):
+**Add a pilot business member** (until the invitation UI exists):
 
-1. Authentication > Users > **Invite user** (works with public sign-ups disabled).
-2. Once the profile exists, run in the SQL editor:
-   ```sql
-   select public.admin_create_company('Ferretería Ejemplo', 'hardware_store', '<user-uuid>');
-   ```
+1. Authentication > Users > **Invite user** (public sign-ups remain disabled).
+2. Link the invited user to the intended business using the approved
+   provisioning process; an Auth user alone does not grant access to business data.
+   The owner account is already linked to `Ferretería Demo`.
 
 ## 3. Vercel
 
 1. vercel.com > Add New > Project > import the `prm-business` repo. Framework: Next.js (auto-detected). Leave build/output defaults.
 2. Settings > General > Node.js Version: **22.x**.
-3. Settings > Environment Variables (Production and Preview):
+3. Settings > Environment Variables (Production):
    - `NEXT_PUBLIC_APP_URL`: the deployment URL, no trailing slash
    - `NEXT_PUBLIC_SUPABASE_URL`: from Supabase
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY`: from Supabase
-   Prefer a **separate Supabase project for Preview** deployments so test data never mixes with real customers.
+   Do not add service-role secrets. Use test data only in this demo deployment.
 4. Deploy. Check `https://<deployment>/api/health` returns `{"status":"ok"}`.
 5. Domain (once confirmed, e.g. `business.prmstudio.com`): Settings > Domains > Add, then create the DNS
    record Vercel displays (usually a `CNAME` for `business` pointing to Vercel) in the prmstudio.com DNS zone.
@@ -66,5 +55,11 @@ git add . && git commit -m "feat: phase 0 and 1 foundation"
 
 ## Notes
 
-- Until Phase 2, the deployed shell has no authentication and shows no business data. `robots` is set to `noindex`.
-- Never commit `.env.local`. `.env.example` contains no values.
+- The pilot includes sign-in, product catalog, inventory movements and a basic dashboard.
+  Supplier management, customer records, reports and self-service business onboarding
+  are not complete yet.
+- The Vercel Hobby plan is for personal, non-commercial use. Do not use this demo for
+  commercial operations until the hosting plan permits that use.
+- `robots` is set to `noindex`; this hides the demo from search indexing, but does not
+  replace sign-in or access controls.
+- Never commit `.env.local`. `.env.example` contains placeholders only.

@@ -1,5 +1,8 @@
 # Supabase CLI configuration for LOCAL development.
-# The local SMTP test server is Mailpit; messages are captured locally.
+# Hand-written (the CLI could not be run while scaffolding). If `supabase start`
+# reports unknown keys for your CLI version, run `supabase init` in a scratch
+# folder, copy its config.toml here, then re-apply the two `enable_signup = false`
+# lines below (invite-only pilot).
 
 project_id = "prm-business"
 
