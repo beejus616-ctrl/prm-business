@@ -15,7 +15,7 @@ export default async function DashboardPage() {
 
   const [{ data: products }, { data: movements }] = await Promise.all([
     supabase.from("products").select("id,current_stock,min_stock,purchase_price,is_active").eq("company_id", companyId).eq("is_active", true),
-    supabase.from("inventory_movements").select("id,type,quantity,created_at,products(name,sku)").eq("company_id", companyId).order("created_at", { ascending: false }).limit(8),
+    supabase.from("inventory_movements").select("id,type,quantity,created_at,products!inventory_movements_product_fk(name,sku)").eq("company_id", companyId).order("created_at", { ascending: false }).limit(8),
   ]);
 
   const active = (products ?? []) as ProductSummary[];

@@ -17,7 +17,7 @@ export default async function MovementsPage({ searchParams }: { searchParams: Pr
 
   const [{ data: products }, { data: movements }] = await Promise.all([
     supabase.from("products").select("id,name,sku,current_stock,unit").eq("company_id", companyId).eq("is_active", true).order("name"),
-    supabase.from("inventory_movements").select("id,type,quantity,stock_before,stock_after,reason,created_at,products(name,sku)").eq("company_id", companyId).order("created_at", { ascending: false }).limit(50),
+    supabase.from("inventory_movements").select("id,type,quantity,stock_before,stock_after,reason,created_at,products!inventory_movements_product_fk(name,sku)").eq("company_id", companyId).order("created_at", { ascending: false }).limit(50),
   ]);
   const productOptions = (products ?? []) as ProductOption[];
   const movementRows = (movements ?? []) as MovementRow[];
