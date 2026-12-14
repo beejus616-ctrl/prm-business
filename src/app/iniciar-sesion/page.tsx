@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { Suspense, useEffect, useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -8,7 +8,7 @@ import { Brand } from "@/components/shell/brand";
 
 const inputClass = "rounded-md border border-line bg-canvas px-3 py-2.5 outline-none focus:ring-2 focus:ring-accent";
 
-export default function LoginPage() {
+function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const inviteRequested = searchParams.get("invitacion") === "1";
@@ -160,5 +160,13 @@ export default function LoginPage() {
         {!settingPassword && <p className="mt-5 text-xs leading-5 text-muted">El acceso es por invitación. Si todavía no tienes cuenta, el administrador del negocio debe invitarte.</p>}
       </section>
     </main>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<main className="flex min-h-dvh items-center justify-center px-4 py-12"><p className="text-sm text-muted">Cargando inicio de sesión…</p></main>}>
+      <LoginForm />
+    </Suspense>
   );
 }
